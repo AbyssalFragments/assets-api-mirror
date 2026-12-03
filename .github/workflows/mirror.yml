@@ -38,3 +38,11 @@ jobs:
       - name: Deploy artifact
         id: deployment
         uses: actions/deploy-pages@v5
+  notify-error:
+    needs: mirror
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify error
+        run: |
+          curl -X POST -H 'Content-type: application/json' --data '{"content": "<@1397672456935833600> menus-mirror failed"}' ${{ secrets.ERROR_WEBHOOK }}

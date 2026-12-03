@@ -1,5 +1,5 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { fixedFetch } from "../fetch.js";
+import { fixedFetch, downloadImage } from "../fetch.js";
 import { join } from "node:path";
 import { OUT_DIR } from "../constants.js";
 
@@ -24,21 +24,6 @@ import { OUT_DIR } from "../constants.js";
 
 const FAMILY_DIR = join(OUT_DIR, "family");
 const ATLASES_DIR = join(FAMILY_DIR, "atlases");
-
-/**
- *
- * @param {string} slug
- * @param {string} type
- */
-async function downloadMemberImage(slug, type) {
-  console.log(`Downloading family member ${slug} image ${type}`);
-  await writeFile(
-    join(FAMILY_DIR, slug, `${type}.png`),
-    await fixedFetch(`/family/${slug}/${type}`)
-      .then((i) => i.arrayBuffer())
-      .then(Buffer.from),
-  );
-}
 
 export default async function mirror() {
   console.log("Mirroring Family...");
@@ -65,7 +50,12 @@ export default async function mirror() {
         familyMember.hasCutout ? "cutout" : null,
       ]
         .filter((i) => i !== null)
-        .map((type) => downloadMemberImage(familyMember.slug, type)),
+        .map((type) =>
+          downloadImage(
+            `/family/${familyMember.slug}/${type}`,
+            join(FAMILY_DIR, familyMember.slug, `${type}.png`),
+          ),
+        ),
     );
   }
 
@@ -79,19 +69,11 @@ export default async function mirror() {
   for (const [slug, atlas] of Object.entries(atlases)) {
     console.log(`Processing atlas ${slug}`);
     await mkdir(join(ATLASES_DIR, slug), { recursive: true });
-    await writeFile(
-      join(ATLASES_DIR, slug, "index.json"),
-      JSON.stringify(atlas),
-    );
+    await writeFile(join(ATLASES_DIR, slug, "index.json"), JSON.stringify(atlas));
 
     for (let i = 1; i <= atlas.atlasCount; i++) {
       console.log(`Downloading atlas ${slug} #${i}`);
-      await writeFile(
-        join(ATLASES_DIR, slug, `${i}.png`),
-        await fixedFetch(`/family/atlases/${slug}/${i}`)
-          .then((i) => i.arrayBuffer())
-          .then(Buffer.from),
-      );
+      await downloadImage(`/family/atlases/${slug}/${i}`, join(ATLASES_DIR, slug, `${i}.png`));
     }
   }
 }
