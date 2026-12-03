@@ -1,5 +1,5 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { fixedFetch, downloadImage } from "../fetch.js";
+import { fixedFetch, downloadFile } from "../fetch.js";
 import { join } from "node:path";
 import { OUT_DIR } from "../constants.js";
 
@@ -51,7 +51,7 @@ export default async function mirror() {
       ]
         .filter((i) => i !== null)
         .map((type) =>
-          downloadImage(
+          downloadFile(
             `/family/${familyMember.slug}/${type}`,
             join(FAMILY_DIR, familyMember.slug, `${type}.png`),
           ),
@@ -73,7 +73,7 @@ export default async function mirror() {
 
     for (let i = 1; i <= atlas.atlasCount; i++) {
       console.log(`Downloading atlas ${slug} #${i}`);
-      await downloadImage(`/family/atlases/${slug}/${i}`, join(ATLASES_DIR, slug, `${i}.png`));
+      await downloadFile(`/family/atlases/${slug}/${i}`, join(ATLASES_DIR, slug, `${i}.png`));
     }
   }
 }

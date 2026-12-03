@@ -24,8 +24,8 @@ export function fixedFetch(path, init = {}) {
  * @param {string} path
  * @param {string} target
  */
-export async function downloadImage(path, target) {
-  console.log(`Downloading image ${path} to ${target}`);
+export async function downloadFile(path, target) {
+  console.log(`Downloading ${path} to ${target}`);
   await writeFile(
     target,
     await fixedFetch(path)

@@ -1,6 +1,6 @@
 {
   "name": "assets-api-mirror",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "mirrors assets-api to a local copy",
   "repository": {
     "type": "git",

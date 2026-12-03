@@ -14,16 +14,12 @@ import { OUT_DIR } from "./constants.js";
     const mirrorName = fileName.slice(0, -3);
     console.log(`Processing mirror ${mirrorName}...`);
     const file = join(import.meta.dirname, "mirrors", fileName);
-    try {
-      const { default: run } = await import(file);
-      try {
-        await run();
-      } catch (e) {
-        console.error("Mirror Failed!", e);
-      }
-    } catch (e) {
-      console.error("Failed to load mirror!", e);
+    const { default: run } = await import(file);
+    if (!run) {
+      console.error(`Skipping ${mirrorName}, no run!`);
+      continue;
     }
+    await run();
   }
   // console.log(await fixedFetch("/family/lillith").then((i) => i.text()));
 })();
